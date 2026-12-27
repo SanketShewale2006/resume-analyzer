@@ -449,6 +449,18 @@ body:has(#results .loading) .input-card::after { content:''; position:absolute; 
 
   <div class="tips-box" id="historyBox" hidden></div>
 
+  <div class="tools">
+    <label>Mode <select id="mode"><option value="recruiter">Tech Recruiter</option><option value="fresher">Fresher Advisor</option><option value="coach">Career Coach</option></select></label>
+    <button id="sample">Fill sample data</button>
+    <button id="themeBtn">Light / dark</button>
+    <button data-tool="rewrite">Rewrite bullet points</button>
+    <button data-tool="cover">Cover letter</button>
+    <button data-tool="interview">Interview questions</button>
+    <button id="copyReport">Copy report</button>
+    <button id="saveReport">Download report</button>
+  </div>
+  <div class="result-card" id="extra" hidden style="white-space:pre-wrap;margin-bottom:20px"></div>
+
   <!-- Results Section -->
   <div id="results" class="results"></div>
 
@@ -508,7 +520,7 @@ async function analyzeResume() {
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resume, jobDesc })
+      body: JSON.stringify({ resume, jobDesc, mode: document.getElementById('mode').value })
     });
     const analysis = await response.json().catch(() => ({ error: `Server error: ${response.status}` }));
     if (!response.ok) throw new Error(analysis.error || `Server error: ${response.status}`);
@@ -669,5 +681,82 @@ new MutationObserver(() => {
 }).observe(document.getElementById('results'), { childList: true });
 </script>
 
+<style>
+.tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:20px 0; }
+.tools button, .tools select { border:1px solid #6b70b8; border-radius:999px; background:#262958; color:#fff; padding:9px 15px; font:600 13px 'Figtree',sans-serif; cursor:pointer; }
+.tools button:disabled { opacity:.5; }
+body.light { background-color:#eef0ff; color:var(--primary); }
+body.light header p, body.light header .badge, body.light .loading, body.light footer, body.light footer a, body.light .tips-box, body.light .tips-box strong, body.light #historyBox { color:var(--primary); }
+body.light .tips-box, body.light #historyBox { background:#fff; }
+</style>
+<script>
+const $ = id => document.getElementById(id);
+$('sample').onclick = () => {
+  $('resume').value = 'Example Student\nB.E. Computer Engineering, 2024-2028\nSkills: Python, JavaScript, Git, Prompt Engineering\nProject: Built an AI resume analyzer using the Gemini API and deployed it on Vercel.';
+  $('jobDesc').value = 'Junior AI/ML Intern\nRequired: Python, machine learning basics, prompt engineering, REST APIs, Git.\nBuild and test AI features. Pursuing a computer science degree.';
+};
+$('themeBtn').onclick = () => document.body.classList.toggle('light');
+
+document.querySelectorAll('[data-tool]').forEach(btn => btn.onclick = async () => {
+  const resume = $('resume').value.trim(), jobDesc = $('jobDesc').value.trim(), box = $('extra');
+  box.hidden = false;
+  if (!resume || !jobDesc) { box.textContent = 'Add your resume and the job description first.'; return; }
+  box.textContent = 'Writing...';
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resume, jobDesc, mode: $('mode').value, tool: btn.dataset.tool }) });
+    const data = await r.json();
+    box.textContent = r.ok ? btn.textContent + '\n\n' + data.text : data.error;
+  } catch { box.textContent = 'Request failed. Try again in a minute.'; }
+  btn.disabled = false;
+});
+
+const report = () => [$('results').innerText, $('extra').hidden ? '' : $('extra').innerText].join('\n\n').trim();
+$('copyReport').onclick = async e => {
+  if (!report()) return alert('Analyze a resume first.');
+  try { await navigator.clipboard.writeText(report()); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy report', 1500); }
+  catch { alert('Could not copy. Use Download report.'); }
+};
+$('saveReport').onclick = () => {
+  if (!report()) return alert('Analyze a resume first.');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([report()], { type: 'text/plain' }));
+  link.download = 'resume-report.txt';
+  link.click();
+};
+</script>
+<div class="study-bg" aria-hidden="true"></div>
+<style>
+.study-bg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.study-bg span { position:absolute; top:100%; opacity:.28; animation:drift linear infinite; }
+body.light .study-bg span { opacity:.35; }
+@keyframes drift { to { transform:translateY(-125vh) rotate(40deg); } }
+@media (prefers-reduced-motion:reduce) { .study-bg span { animation:none; top:var(--y); } }
+.input-card, .result-card, .score-card { background:rgba(255,255,255,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.input-card textarea { background-color:transparent; }
+.input-card textarea:focus { background-color:rgba(255,255,255,.7); }
+</style>
+<script>
+['🎓','📚','✏️','📜','💡','📐','🔬','💻','🎓','📖','✏️','📚','🧮','🏅'].forEach((icon, i) => {
+  const s = document.createElement('span');
+  s.textContent = icon;
+  const time = 22 + (i * 7) % 18;
+  s.style.cssText = `left:${(i * 37) % 95}%;font-size:${26 + (i * 11) % 30}px;animation-duration:${time}s;animation-delay:-${(i * 5) % time}s;--y:${(i * 23) % 90}%`;
+  document.querySelector('.study-bg').appendChild(s);
+});
+</script>
+<style>
+/* Glass cards */
+body .input-card, body .result-card, body .score-card { --text:#fff; --muted:#c9cbf0; --primary:#fff; color:#fff; background:linear-gradient(140deg,rgba(255,255,255,.18),rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.3); border-radius:18px; backdrop-filter:blur(7px) saturate(150%); -webkit-backdrop-filter:blur(7px) saturate(150%); box-shadow:0 20px 45px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35); }
+body .input-card h3, body .result-card h4, body .result-card li, body .result-card p { color:var(--text); }
+body .keyword { color:#14163a; }
+body .input-card textarea { color:#fff; background-color:transparent; background-image:repeating-linear-gradient(transparent 0 27px,rgba(255,255,255,.14) 27px 28px); }
+body .input-card textarea:focus { background-color:rgba(255,255,255,.08); }
+body .input-card textarea::placeholder { color:#c9cbf0; }
+body .study-bg span { opacity:.45; }
+body.light .input-card, body.light .result-card, body.light .score-card { --text:#1d1f42; --muted:#4d5080; --primary:#14163a; color:#1d1f42; background:linear-gradient(140deg,rgba(255,255,255,.65),rgba(255,255,255,.3)); border-color:#fff; }
+body.light .input-card textarea { color:#1d1f42; background-image:repeating-linear-gradient(transparent 0 27px,rgba(20,22,58,.12) 27px 28px); }
+body.light .input-card textarea::placeholder { color:#5d6086; }
+</style>
 </body>
 </html>
