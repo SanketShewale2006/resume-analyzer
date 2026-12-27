@@ -353,6 +353,66 @@ footer a:hover { text-decoration: underline; }
   color: #0c4a6e;
 }
 .tips-box strong { color: #075985; }
+
+/* Animations */
+@media (prefers-reduced-motion: no-preference) {
+  header::before { animation: float 7s ease-in-out infinite alternate; }
+  @keyframes float { to { transform: translate(-260px, 80px) scale(1.4); opacity: 0.35; } }
+  header h1, header p, header .badge, .input-card, .analyze-btn { animation: rise 0.7s ease backwards; }
+  header p { animation-delay: 0.15s; }
+  header .badge { animation-delay: 0.3s; }
+  .input-card:nth-child(2) { animation-delay: 0.15s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  .analyze-btn { background-size: 200% 100%; background-image: linear-gradient(110deg, var(--accent) 40%, #fb923c 50%, var(--accent) 60%); animation: rise 0.7s ease backwards, shine 3s linear infinite; }
+  @keyframes shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+  .input-card, .result-card { transition: transform 0.25s, box-shadow 0.25s; }
+  .input-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+  .keyword, .insight-list li { animation: rise 0.5s ease backwards; }
+  .keyword:nth-child(2), .insight-list li:nth-child(2) { animation-delay: 0.15s; }
+  .keyword:nth-child(3), .insight-list li:nth-child(3) { animation-delay: 0.3s; }
+  .keyword:nth-child(n+4), .insight-list li:nth-child(n+4) { animation-delay: 0.45s; }
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Theme: review desk */
+:root { --primary:#14163a; --accent:#6d4aff; --accent-hover:#5330e0; --bg:#14163a; --card:#fff; --text:#1d1f42; --muted:#5d6086; --border:#e3e4f3; --mark:#d8ff3e; }
+body { font-family:'Figtree',system-ui,sans-serif; color:#fff; background:var(--bg) radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/26px 26px; }
+header { background:none; padding:72px 20px 32px; }
+header::before { display:none; }
+header h1 { font-family:'Bricolage Grotesque',system-ui,sans-serif; font-size:clamp(38px,8vw,80px); line-height:1.02; letter-spacing:-2px; margin-bottom:20px; }
+header h1 span { color:var(--primary); background:var(--mark); padding:0 .18em; display:inline-block; transform:rotate(-2deg); border-radius:6px; }
+header p { font-size:18px; color:#c9cbf0; opacity:1; }
+header .badge { background:none; border:1px solid #555a9c; color:#c9cbf0; margin-top:20px; }
+.input-grid { gap:32px; }
+.input-card, .result-card { position:relative; overflow:hidden; color:var(--text); border:0; border-radius:6px; box-shadow:0 24px 50px rgba(0,0,0,.35); }
+.input-card:nth-child(1) { rotate:-.8deg; }
+.input-card:nth-child(2) { rotate:.8deg; }
+.input-card:focus-within { rotate:0deg; }
+.input-card h3, .result-card h4 { font-family:'Bricolage Grotesque',system-ui,sans-serif; font-size:19px; text-transform:none; letter-spacing:0; }
+textarea { min-height:260px; border:0; border-radius:4px; background:repeating-linear-gradient(transparent 0 27px,#e3e4f3 27px 28px); background-attachment:local; line-height:28px; padding:0 8px; color:var(--text); }
+textarea:focus { background-color:#fbfaff; outline:2px solid var(--accent); }
+.analyze-btn { margin-top:8px; padding:22px; font:800 21px 'Bricolage Grotesque',system-ui,sans-serif; color:var(--primary); background:linear-gradient(110deg,var(--mark) 40%,#f6ffc9 50%,var(--mark) 60%) 0 0/200% 100%; border-radius:999px; box-shadow:0 8px 0 #93b30f; }
+.analyze-btn:hover { transform:translateY(-3px); box-shadow:0 11px 0 #93b30f; }
+.analyze-btn:active { transform:translateY(6px); box-shadow:0 2px 0 #93b30f; }
+.analyze-btn:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+.tips-box, .tips-box strong, #historyBox { background:rgba(255,255,255,.07); border-color:#454a8c; color:#e4e5ff; }
+.tips-box strong { background:none; }
+.results .tips-box { background:var(--mark) !important; color:var(--primary) !important; border:0 !important; }
+.results .tips-box strong { color:var(--primary); }
+#historyBox button, #pdfFile::file-selector-button { border:0; border-radius:999px; background:var(--accent); color:#fff; font:600 13px 'Figtree',sans-serif; padding:6px 14px; cursor:pointer; }
+.score-card { background:linear-gradient(150deg,#fff 55%,#ebe6ff); }
+.score-circle { width:200px; height:200px; }
+.score-circle::before { padding:14px; }
+.score-number { font:800 76px/1 'Bricolage Grotesque',system-ui,sans-serif; }
+.keyword { background:var(--mark); border:0; color:var(--primary); border-radius:4px; }
+.loading { color:#e4e5ff; }
+footer { color:#b4b7e6; border-color:#33376f; }
+footer a { color:var(--mark); }
+body:has(#results .loading) .input-card::after { content:''; position:absolute; left:0; right:0; top:0; height:70px; background:linear-gradient(transparent,rgba(109,74,255,.35)); border-bottom:3px solid var(--accent); animation:scan 1.6s ease-in-out infinite alternate; pointer-events:none; }
+@keyframes scan { to { top:calc(100% - 70px); } }
+@media (max-width:768px) { .input-card:nth-child(n) { rotate:0deg; } header { padding-top:44px; } }
+@media (prefers-reduced-motion:reduce) { body:has(#results .loading) .input-card::after { animation:none; } }
 </style>
 </head>
 <body>
@@ -370,6 +430,7 @@ footer a:hover { text-decoration: underline; }
   <div class="input-grid">
     <div class="input-card">
       <h3><span class="icon">📄</span> Your Resume</h3>
+      <p style="font-size:13px;margin-bottom:8px;">Upload PDF: <input type="file" id="pdfFile" accept="application/pdf"> <span id="pdfStatus"></span></p>
       <textarea id="resume" placeholder="Paste your full resume text here...&#10;&#10;Include:&#10;- Your name and contact&#10;- Work experience&#10;- Skills&#10;- Education&#10;- Projects"></textarea>
     </div>
     <div class="input-card">
@@ -386,6 +447,8 @@ footer a:hover { text-decoration: underline; }
     <strong> Pro Tip:</strong> For best results, paste the <em>full</em> resume text (not just a summary) and the <em>complete</em> job description. The AI will match keywords, skills, and experience.
   </div>
 
+  <div class="tips-box" id="historyBox" hidden></div>
+
   <!-- Results Section -->
   <div id="results" class="results"></div>
 
@@ -393,7 +456,7 @@ footer a:hover { text-decoration: underline; }
 
 <footer>
   <!-- ✏️ CUSTOMIZE: Change footer text to your name -->
-  <p>Built by <strong>[Your Name]</strong> · ApnoAI AI/ML Intern · October 2026</p>
+  <p>Built by <strong>Sanket Shewale</strong> · ApnoAI AI/ML Intern · October 2026</p>
   <p style="margin-top: 6px;">Powered by Google Gemini API · <a href="https://apnoai.com">apnoai.com</a></p>
 </footer>
 
@@ -534,6 +597,76 @@ function displayResults(analysis) {
   // Scroll to results
   resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// PDF upload: text is read inside the browser
+document.getElementById('pdfFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  const status = document.getElementById('pdfStatus');
+  if (!file) return;
+  status.textContent = 'Reading...';
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    let text = '';
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const content = await (await pdf.getPage(n)).getTextContent();
+      text += content.items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('') + '\n';
+    }
+    document.getElementById('resume').value = text.trim();
+    status.textContent = text.trim() ? 'Done' : 'No text found (scanned PDF?)';
+  } catch (err) {
+    status.textContent = 'Could not read this PDF';
+  }
+});
+
+// History: last 5 results, saved only in this browser
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('history')) || []; } catch { return []; }
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  const list = loadHistory();
+  box.hidden = !list.length;
+  box.innerHTML = '<strong>History</strong> ' + list.map((h, i) =>
+    `<button data-i="${i}" style="margin:4px;padding:4px 10px;cursor:pointer">${esc(h.date)}: ${esc(h.result.ats_score)}/100</button>`
+  ).join('') + '<button data-i="clear" style="margin:4px;padding:4px 10px;cursor:pointer">Clear</button>';
+}
+document.getElementById('historyBox').addEventListener('click', e => {
+  const i = e.target.dataset.i;
+  if (i === undefined) return;
+  if (i === 'clear') { localStorage.removeItem('history'); renderHistory(); }
+  else showResults(loadHistory()[i].result);
+});
+const showResults = displayResults;
+displayResults = analysis => {
+  showResults(analysis);
+  try {
+    localStorage.setItem('history', JSON.stringify([{ date: new Date().toLocaleString(), result: analysis }, ...loadHistory()].slice(0, 5)));
+  } catch {}
+  renderHistory();
+};
+renderHistory();
+</script>
+
+<script>
+// Score count-up and ring fill
+new MutationObserver(() => {
+  const num = document.querySelector('#results .score-number');
+  if (!num || num.dataset.done || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  num.dataset.done = '1';
+  const target = Number(num.textContent), ring = num.parentElement, start = performance.now();
+  const step = now => {
+    const t = Math.max(0, Math.min(1, (now - start) / 1200));
+    const v = target * (1 - Math.pow(1 - t, 3));
+    num.textContent = Math.round(v);
+    ring.style.setProperty('--score-deg', v * 3.6 + 'deg');
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}).observe(document.getElementById('results'), { childList: true });
 </script>
 
 </body>
